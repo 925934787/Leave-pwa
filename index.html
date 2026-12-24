@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>幼儿请假单</title>
+<meta name="description" content="按月记录幼儿请假，一键生成幼儿园请假单，支持分享图片与导出 PDF。">
+<meta name="theme-color" content="#F4F7FC">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="请假单">
+<meta name="format-detection" content="telephone=no">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- 引导页 -->
+<section class="view" id="view-onboarding" hidden>
+  <div class="onboard-scroll">
+    <div class="brand">
+      <img src="icons/icon-192.png" alt="" class="brand-icon">
+      <h1>幼儿请假单</h1>
+      <p>填写一次基础信息，之后每月请假一键出单。</p>
+    </div>
+
+    <div class="card form-card">
+      <label class="field">
+        <span>幼儿姓名</span>
+        <input id="ob-name" type="text" autocomplete="name" placeholder="如：朱小明" maxlength="12">
+      </label>
+      <label class="field">
+        <span>所在班级</span>
+        <input id="ob-class" type="text" placeholder="如：中二班" maxlength="16">
+      </label>
+      <label class="field">
+        <span>家长联系电话</span>
+        <input id="ob-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="11 位手机号" maxlength="20">
+      </label>
+      <div class="field">
+        <span>家长签名</span>
+        <button class="sign-slot" id="ob-sign" type="button">
+          <img id="ob-sign-img" alt="家长签名" hidden>
+          <em id="ob-sign-hint">点击手写签名</em>
+        </button>
+      </div>
+      <button class="btn primary block" id="ob-submit" disabled>开始使用</button>
+      <p class="fineprint">所有数据只保存在本机浏览器，不会上传到任何服务器。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 首页 -->
+<section class="view" id="view-home" hidden>
+  <header class="topbar">
+    <div class="grow">
+      <p class="eyebrow" id="home-sub">未设置</p>
+      <h1>请假记录</h1>
+    </div>
+    <button class="icon-btn" id="btn-settings" aria-label="设置">
+      <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94a7.5 7.5 0 0 0 .06-.94 7.5 7.5 0 0 0-.07-.94l2.03-1.58a.48.48 0 0 0 .12-.61l-1.92-3.32a.48.48 0 0 0-.59-.22l-2.39.96a7.1 7.1 0 0 0-1.62-.94L14.4 2.81a.47.47 0 0 0-.48-.41h-3.84a.47.47 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.48.48 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61l-2.03-1.58ZM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2Z"/></svg>
+    </button>
+  </header>
+
+  <main class="content" id="home-scroll">
+    <div class="install-tip" id="install-tip" hidden>
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M8 11l4 4 4-4M5 19h14"/></svg>
+      <span id="install-text">安装到桌面</span>
+      <button class="link-btn" id="install-btn" hidden>安装</button>
+      <button class="icon-btn tiny" id="install-close" aria-label="关闭">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <section class="card calendar">
+      <div class="cal-head">
+        <button class="icon-btn small" id="cal-prev" aria-label="上一月">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <div class="cal-title">
+          <h2 id="cal-month">——</h2>
+          <p id="cal-meta">无请假</p>
+        </div>
+        <button class="icon-btn small" id="cal-next" aria-label="下一月">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+      <div class="weekdays">
+        <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+      </div>
+      <div class="days" id="cal-days"></div>
+      <div class="cal-legend">
+        <i class="dot"></i><span>已请假</span>
+        <span class="sep"></span>
+        <span class="muted">点日期可补记</span>
+      </div>
+    </section>
+
+    <section class="card summary">
+      <h3>本月汇总</h3>
+      <p class="empty" id="sum-empty">还没有请假记录，点右下角「添加请假」</p>
+      <ul class="seg-list" id="sum-list"></ul>
+    </section>
+  </main>
+
+  <button class="fab" id="btn-add">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    添加请假
+  </button>
+
+  <footer class="bottom-bar">
+    <div class="bar-info">
+      <p id="bar-month">——</p>
+      <strong id="bar-stat">暂无记录</strong>
+    </div>
+    <button class="btn primary" id="btn-preview" disabled>预览请假单</button>
+  </footer>
+</section>
+
+<!-- 预览页 -->
+<section class="view" id="view-preview" hidden>
+  <header class="topbar">
+    <button class="icon-btn" id="btn-back-preview" aria-label="返回">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="grow">
+      <p class="eyebrow" id="pre-sub">——</p>
+      <h1>请假单预览</h1>
+    </div>
+  </header>
+  <main class="content preview-scroll">
+    <div class="pages" id="pre-pages"></div>
+    <p class="page-info" id="page-info">第 1 / 1 页 · 点击可放大</p>
+    <p class="print-note">纸张：A4 · 一页 3 张表，与园方模板一致</p>
+  </main>
+  <footer class="bottom-bar two">
+    <button class="btn tonal" id="btn-share">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M8 8l4-4 4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg>
+      分享
+    </button>
+    <button class="btn primary" id="btn-save">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg>
+      保存
+    </button>
+  </footer>
+</section>
+
+<!-- 设置页 -->
+<section class="view" id="view-settings" hidden>
+  <header class="topbar">
+    <button class="icon-btn" id="btn-back-settings" aria-label="返回">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="grow"><h1>设置</h1></div>
+  </header>
+  <main class="content">
+    <div class="card form-card">
+      <label class="field">
+        <span>幼儿姓名</span>
+        <input id="set-name" type="text" maxlength="12">
+      </label>
+      <label class="field">
+        <span>所在班级</span>
+        <input id="set-class" type="text" maxlength="16">
+      </label>
+      <label class="field">
+        <span>家长联系电话</span>
+        <input id="set-phone" type="tel" inputmode="tel" maxlength="20">
+      </label>
+      <div class="field">
+        <span>家长签名</span>
+        <button class="sign-slot" id="set-sign" type="button">
+          <img id="set-sign-img" alt="家长签名" hidden>
+          <em id="set-sign-hint">点击手写签名</em>
+        </button>
+      </div>
+      <button class="btn primary block" id="set-save">保存</button>
+    </div>
+
+    <div class="card tips">
+      <h3>关于请假单</h3>
+      <ul>
+        <li>连续请假合并成一张表，跨月按天拆分到各月。</li>
+        <li>A4 一页排 3 张表，不足的格子保留空白表格。</li>
+        <li>数据只存在本机，清理浏览器数据会一并清除。</li>
+      </ul>
+      <p class="version">版本 <span id="app-version">1.0.0</span></p>
+    </div>
+  </main>
+</section>
+
+<!-- 添加 / 修改请假 -->
+<div class="sheet-backdrop" id="leave-backdrop" hidden>
+  <div class="sheet" id="leave-sheet" role="dialog" aria-modal="true">
+    <div class="handle"></div>
+    <h2 id="sheet-title">添加请假</h2>
+    <p class="sheet-sub">结束日期按天数自动计算</p>
+
+    <div class="date-row">
+      <label class="date-card" id="start-card">
+        <span>开始日期</span>
+        <b id="start-text">——</b>
+        <em id="start-week"></em>
+        <input type="date" id="start-input">
+      </label>
+      <div class="date-card readonly">
+        <span>结束日期</span>
+        <b id="end-text">——</b>
+        <em id="end-week"></em>
+      </div>
+    </div>
+
+    <div class="stepper-row">
+      <span class="row-label">请假天数</span>
+      <div class="stepper">
+        <button type="button" id="days-minus" aria-label="减少一天">−</button>
+        <b id="days-value">1 天</b>
+        <button type="button" id="days-plus" aria-label="增加一天">＋</button>
+      </div>
+    </div>
+
+    <div class="chips" id="day-chips">
+      <button type="button" data-days="1">1 天</button>
+      <button type="button" data-days="2">2 天</button>
+      <button type="button" data-days="3">3 天</button>
+      <button type="button" data-days="5">5 天</button>
+    </div>
+
+    <textarea id="reason" rows="3" placeholder="事由（可留空）" maxlength="60"></textarea>
+    <div class="chips" id="reason-chips">
+      <button type="button" data-reason="病假">病假</button>
+      <button type="button" data-reason="事假">事假</button>
+      <button type="button" data-reason="外出">外出</button>
+      <button type="button" data-reason="体检">体检</button>
+    </div>
+
+    <div class="sheet-actions">
+      <button class="btn text" id="sheet-cancel">取消</button>
+      <button class="btn primary" id="sheet-save">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 通用选择面板 -->
+<div class="sheet-backdrop" id="action-backdrop" hidden>
+  <div class="sheet small" role="dialog" aria-modal="true">
+    <div class="handle"></div>
+    <h2 id="action-title">选择</h2>
+    <div class="action-list" id="action-list"></div>
+    <button class="btn text block" id="action-cancel">取消</button>
+  </div>
+</div>
+
+<!-- 手写签名 -->
+<div class="sign-overlay" id="sign-overlay" hidden>
+  <header class="sign-head">
+    <button class="btn text" id="sign-cancel">取消</button>
+    <span>家长签名</span>
+    <button class="btn text" id="sign-clear">清除</button>
+  </header>
+  <div class="sign-body">
+    <canvas id="sign-canvas"></canvas>
+    <p class="sign-ph" id="sign-ph">请在此处手写签名</p>
+  </div>
+  <footer class="sign-foot">
+    <p class="muted">横屏或竖屏都行，签好后点「完成」</p>
+    <button class="btn primary block" id="sign-done">完成</button>
+  </footer>
+</div>
+
+<!-- 放大查看 -->
+<div class="lightbox" id="lightbox" hidden>
+  <button class="icon-btn light" id="lightbox-close" aria-label="关闭">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <div class="lightbox-scroll" id="lightbox-scroll"></div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
