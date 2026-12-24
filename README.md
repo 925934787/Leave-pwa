@@ -2,13 +2,13 @@
 
 原安卓原生 App（`../KindergartenLeave`，v2.2.1）的网页复刻版：纯静态、离线可用，**安卓和 iPhone 都能"添加到主屏幕"，像 App 一样全屏打开**。
 
-## 线上地址（已发布）
+## 仓库与发布
 
-**https://925934787.github.io/Leave-pwa/**
+代码仓库：**https://github.com/925934787/Leave-pwa**（`main` 分支根目录即站点，纯静态，无构建步骤）。
 
-代码仓库：https://github.com/925934787/Leave-pwa（GitHub Pages 托管，`main` 分支根目录）。手机直接打开上面的网址即可安装，无需任何配置。
+计划托管在 **Cloudflare Pages**（`*.pages.dev`，配好后手机直接打开该网址即可安装）。在此之前 `main` 分支也开着 GitHub Pages，同一份代码可作备用地址：https://925934787.github.io/Leave-pwa/ 。
 
-推送更新后 Pages 会自动重新构建，通常 1 分钟内生效。
+推送 `main` 后托管平台会自动重新构建，通常 1 分钟内生效。
 
 ## 功能
 
@@ -43,21 +43,31 @@ node serve.js            # 默认 8080，被占用时：$env:PORT="8090"; node s
 
 > `localhost` 是唯一允许免 HTTPS 跑 PWA 的例外；用手机通过局域网 IP（如 `http://192.168.1.5:8090`）访问可以看页面，但**不能安装、也没有离线能力**，必须 HTTPS。
 
-## 部署（任选其一，都免费）
+## 部署（推荐 Cloudflare Pages）
 
-| 方式 | 操作 |
+仓库：`925934787/Leave-pwa`（`main` 分支，站点文件就在仓库根目录）。
+
+**Cloudflare Pages 连接 GitHub 的填法**（Workers & Pages → Create → Pages → Connect to Git）：
+
+| 项 | 值 |
 | --- | --- |
-| **Cloudflare Pages** | 控制台 → Workers & Pages → Create → Pages → Upload assets，把整个 `PWA` 目录（除 `serve.js`、`_test`）拖进去，得到一个 `https://xxx.pages.dev` 地址 |
-| **Vercel** | `npm i -g vercel` 后在 `PWA` 目录执行 `vercel --prod`，或网页端拖拽上传 |
-| **GitHub Pages** | 把 `PWA` 内容推到仓库 `main` 分支，Settings → Pages 选该分支根目录 |
-| **自有 nginx** | 把 `PWA` 目录丢到站点根目录，配好 HTTPS 证书即可 |
+| Framework preset | **None** |
+| Build command | **留空**（纯静态，无需构建） |
+| Build output directory | **`/`** |
+| 生产分支 | `main` |
+
+不需要环境变量、不需要 Node 版本。仓库里已带 `_headers`，Pages 会自动：
+
+- 把 `manifest.webmanifest` 的 `Content-Type` 置为 `application/manifest+json`（安装到桌面的硬性条件）
+- 让 `sw.js`、`/`、`/index.html` 不被 CDN/浏览器长缓存（改了代码能立刻生效）
+
+其它托管方式：Vercel 直接拖目录；自有 nginx 把目录丢进站点根目录并配 HTTPS，同时在 `mime.types` 补 `application/manifest+json webmanifest;`。
 
 部署要点：
 
-1. **必须 HTTPS**（证书任意免费证书均可），否则 Service Worker 不注册、无法安装。
-2. `manifest.webmanifest` 要给 `application/manifest+json` 类型（Cloudflare Pages / Vercel / GitHub Pages 都自带，nginx 需在 `mime.types` 里补一行）。
-3. `sw.js` 应允许缓存、不要被 CDN 长缓存（Cloudflare Pages 默认没问题）。
-4. **改了代码要发新版**：把 `sw.js` 里的 `CACHE = 'kinder-leave-v1.0.0'` 改成新版本号，用户下次打开才会换到新文件（旧的会自动清掉）。静态资源是"先用缓存、后台更新"，所以通常第二次打开才完全是新版。
+1. **必须 HTTPS**，否则 Service Worker 不注册、无法安装。
+2. 站点不依赖固定路径（manifest 的 `start_url`、`scope` 都是 `./`），部署在 `xxx.pages.dev` 根域或子路径都能用；全站只有一个 HTML，刷新不会 404，**不需要 `_redirects`**。
+3. **改了代码要发新版**：把 `sw.js` 里的 `CACHE = 'kinder-leave-v1.0.0'` 改成新版本号，用户下次打开才会换到新文件（旧的会自动清掉）。静态资源是"先用缓存、后台更新"，所以通常第二次打开才完全是新版。
 
 ## 安装到桌面
 
