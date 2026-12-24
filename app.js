@@ -428,7 +428,8 @@
     state.signTarget = target;
     state.pendingSignature = null;
     openOverlay('sign-overlay');
-    requestAnimationFrame(() => initSignPad());
+    // 直接按当前布局初始化：不依赖 rAF（页面不可见时 rAF 可能不触发，签名板会失效）
+    initSignPad();
   }
 
   function initSignPad() {
@@ -1266,6 +1267,12 @@
     bindEvents();
     setupInstall();
     setupViewport();
+    // 横竖屏切换时，空白签名板重新按新尺寸初始化（已落笔则不打断）
+    window.addEventListener('resize', () => {
+      if ($('#sign-overlay').hidden) return;
+      if (pad.ink || pad.drawing) return;
+      initSignPad();
+    });
 
     if (!profileComplete(state.profile)) {
       try { history.replaceState({ view: 'onboarding' }, ''); } catch (e) { /* ignore */ }

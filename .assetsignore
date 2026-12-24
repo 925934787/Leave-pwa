@@ -1,0 +1,11 @@
+# 仅用于 Cloudflare Workers 静态资源部署：不把仓库杂项当作站点文件上传
+.git/
+.wrangler/
+.wrangler-out/
+node_modules/
+README.md
+serve.js
+wrangler.jsonc
+.nojekyll
+.gitignore
+.assetsignore

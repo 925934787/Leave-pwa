@@ -1,11 +1,11 @@
 /* 幼儿请假单 Service Worker：离线可用的 App Shell 缓存 */
-const CACHE = 'kinder-leave-v1.0.0';
+const CACHE = 'kinder-leave-v1.0.1';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
-  './manifest.webmanifest',
+  './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',

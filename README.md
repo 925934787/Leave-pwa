@@ -24,7 +24,7 @@
 index.html              四个视图（引导 / 首页 / 预览 / 设置）+ 各类弹层
 styles.css              移动优先的浅蓝 Material 风格
 app.js                  全部业务逻辑：存储、日历、汇总、Canvas 排版、PNG/PDF 生成、PWA
-manifest.webmanifest   PWA 清单（名称、图标、独立窗口、竖屏）
+manifest.json   PWA 清单（名称、图标、独立窗口、竖屏）
 sw.js                  Service Worker，缓存 App Shell 供离线使用
 serve.js               本地预览用静态服务器（仅调试用，部署时不需要）
 icons/                 192/512/maskable/apple-touch 图标
@@ -58,7 +58,7 @@ node serve.js            # 默认 8080，被占用时：$env:PORT="8090"; node s
 
 不需要环境变量、不需要 Node 版本。仓库里已带 `_headers`，Pages 会自动：
 
-- 把 `manifest.webmanifest` 的 `Content-Type` 置为 `application/manifest+json`（安装到桌面的硬性条件）
+- 把 `manifest.json` 的 `Content-Type` 置为 `application/manifest+json`（安装到桌面的硬性条件）
 - 让 `sw.js`、`/`、`/index.html` 不被 CDN/浏览器长缓存（改了代码能立刻生效）
 
 其它托管方式：Vercel 直接拖目录；自有 nginx 把目录丢进站点根目录并配 HTTPS，同时在 `mime.types` 补 `application/manifest+json webmanifest;`。
@@ -67,7 +67,7 @@ node serve.js            # 默认 8080，被占用时：$env:PORT="8090"; node s
 
 1. **必须 HTTPS**，否则 Service Worker 不注册、无法安装。
 2. 站点不依赖固定路径（manifest 的 `start_url`、`scope` 都是 `./`），部署在 `xxx.pages.dev` 根域或子路径都能用；全站只有一个 HTML，刷新不会 404，**不需要 `_redirects`**。
-3. **改了代码要发新版**：把 `sw.js` 里的 `CACHE = 'kinder-leave-v1.0.0'` 改成新版本号，用户下次打开才会换到新文件（旧的会自动清掉）。静态资源是"先用缓存、后台更新"，所以通常第二次打开才完全是新版。
+3. **改了代码要发新版**：把 `sw.js` 里的 `CACHE = 'kinder-leave-v1.0.1'` 改成新版本号，用户下次打开才会换到新文件（旧的会自动清掉）。静态资源是"先用缓存、后台更新"，所以通常第二次打开才完全是新版。
 
 ## 安装到桌面
 

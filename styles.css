@@ -303,11 +303,21 @@ textarea{resize:none;line-height:1.5}
 }
 .sign-head span{font-size:17px;font-weight:600}
 .sign-head .btn{height:40px}
-.sign-body{position:relative;flex:1;min-height:0;background:#fff;touch-action:none}
-.sign-body canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.sign-body{
+  position:relative;flex:1;min-height:0;background:#F1F5FB;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px 16px;
+}
+.sign-pad{
+  position:relative;width:100%;max-width:520px;aspect-ratio:2 / 1;max-height:100%;
+  background:#fff;border:1px solid #DCE6F3;border-radius:18px;
+  box-shadow:0 2px 10px rgba(37,71,110,.06);
+  overflow:hidden;touch-action:none;
+}
+.sign-pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .sign-ph{
   position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  color:#C3CBD8;font-size:17px;pointer-events:none;
+  color:#C3CBD8;font-size:16px;pointer-events:none;
 }
 .sign-foot{padding:12px 20px calc(16px + var(--safe-b));border-top:1px solid var(--line)}
 .sign-foot p{text-align:center;font-size:12.5px;margin-bottom:10px}

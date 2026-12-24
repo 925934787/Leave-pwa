@@ -1,8 +1,8 @@
 # Cloudflare Pages 响应头规则（该文件本身不会被当成静态资源对外提供）
 # 作用：显式声明 manifest 的 MIME，并让 sw.js / 首页不被长时间缓存
 
-/manifest.webmanifest
-  Content-Type: application/manifest+json
+/manifest.json
+  Content-Type: application/json
   Cache-Control: public, max-age=3600
 
 /sw.js

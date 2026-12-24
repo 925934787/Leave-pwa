@@ -6,7 +6,7 @@
 <title>幼儿请假单</title>
 <meta name="description" content="按月记录幼儿请假，一键生成幼儿园请假单，支持分享图片与导出 PDF。">
 <meta name="theme-color" content="#F4F7FC">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -30,7 +30,7 @@
     <div class="card form-card">
       <label class="field">
         <span>幼儿姓名</span>
-        <input id="ob-name" type="text" autocomplete="name" placeholder="如：朱小明" maxlength="12">
+        <input id="ob-name" type="text" autocomplete="name" placeholder="如：小明" maxlength="12">
       </label>
       <label class="field">
         <span>所在班级</span>
@@ -262,8 +262,10 @@
     <button class="btn text" id="sign-clear">清除</button>
   </header>
   <div class="sign-body">
-    <canvas id="sign-canvas"></canvas>
-    <p class="sign-ph" id="sign-ph">请在此处手写签名</p>
+    <div class="sign-pad">
+      <canvas id="sign-canvas"></canvas>
+      <p class="sign-ph" id="sign-ph">请在此处手写签名</p>
+    </div>
   </div>
   <footer class="sign-foot">
     <p class="muted">横屏或竖屏都行，签好后点「完成」</p>
